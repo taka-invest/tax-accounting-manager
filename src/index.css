@@ -145,3 +145,9 @@ button.link:hover { text-decoration: underline; }
 .empty-state ol { padding-left: 20px; }
 .footer { margin-top: 24px; display: flex; flex-direction: column; gap: 6px; color: var(--text-secondary); font-size: 12px; align-items: flex-start; }
 .footer p { margin: 0; }
+
+.header-actions { display: flex; align-items: center; gap: 16px; }
+.dev-banner { margin: 0; padding: 6px 12px; background: #fff6e0; color: #7a4b00; font: 12px system-ui, sans-serif; text-align: center; }
+.auth-screen { max-width: 440px; margin: 15vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.auth-screen p { margin: 0; color: var(--text-secondary); }
+button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; }

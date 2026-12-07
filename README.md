@@ -45,8 +45,38 @@ npm test         # 単体テスト
 npm run build    # 型チェック + ビルド
 ```
 
+## 認証と公開
+
+- Google ログイン（Firebase Authentication）。許可リストにあるアカウントだけが使える。
+- 許可リストはメールアドレスの SHA-256 で持つ。公開される JS にアドレスを平文で残さないため。
+- 本番ビルドで設定が欠けていると、アプリは開かない。`npm run dev` では設定がなければ認証なしで動く。
+- 認証は `src/auth/` に閉じ込めている。将来 TAKA OS の共通認証に置き換える場合は `AuthGate` を差し替える。
+- 現状は明細をサーバーに保存しないので、ログインは入口のチェック。Firestore を使い始めるときは、Security Rules で本人の UID 以外を拒否すること。
+
+### 自動デプロイ（GitHub Actions）
+
+`.github/workflows/ci-deploy.yml`：プルリクエストと `main` への push で、テストとビルドを実行する。
+
+- `main` への push：本番（live）にデプロイする。
+- プルリクエスト：確認用のプレビュー URL を発行する（7日で失効）。
+- 下の設定が揃うまでは、デプロイの工程は自動で飛ばされる。
+
+GitHub リポジトリの Settings > Secrets and variables > Actions に登録するもの：
+
+| 種類 | 名前 | 値 |
+|---|---|---|
+| Variables | `VITE_FIREBASE_API_KEY` / `VITE_FIREBASE_AUTH_DOMAIN` / `VITE_FIREBASE_PROJECT_ID` / `VITE_FIREBASE_APP_ID` | Firebase のウェブアプリの設定値 |
+| Variables | `VITE_ALLOWED_EMAIL_HASHES` | 許可するメールアドレスの SHA-256。作り方は下記 |
+| Secrets | `FIREBASE_SERVICE_ACCOUNT` | デプロイ用サービスアカウントの JSON 鍵（秘密情報） |
+
+メールアドレスのハッシュの作り方（ブラウザの開発者ツールのコンソールで実行）：
+
+```js
+crypto.subtle.digest('SHA-256', new TextEncoder().encode('you@example.com'.toLowerCase()))
+  .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
+```
+
 ## 今後
 
-- Firebase Hosting / Auth（本人のみ）での公開。デプロイはオーナー承認後に行う。
 - 補正ルールの画面編集。
 - 確定申告データを使った可処分所得のシミュレーション。

@@ -20,7 +20,7 @@ const TABS: Record<Tab, string> = {
   transactions: '明細・補正',
 };
 
-export default function App() {
+export default function App({ onSignOut }: { onSignOut?: (() => void) | null }) {
   const [txs, setTxs] = useState<Transaction[]>([]);
   const [files, setFiles] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -75,10 +75,17 @@ export default function App() {
           <h1>支出見直しダッシュボード</h1>
           <p className="sub">Tax &amp; Accounting Manager · マネーフォワード ME の CSV を分析</p>
         </div>
-        <label className="upload">
-          <input type="file" accept=".csv,text/csv" multiple onChange={(e) => onFiles(e.target.files)} />
-          CSV を読み込む
-        </label>
+        <div className="header-actions">
+          <label className="upload">
+            <input type="file" accept=".csv,text/csv" multiple onChange={(e) => onFiles(e.target.files)} />
+            CSV を読み込む
+          </label>
+          {onSignOut && (
+            <button className="link" onClick={onSignOut}>
+              ログアウト
+            </button>
+          )}
+        </div>
       </header>
 
       {error && (
